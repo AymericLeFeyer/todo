@@ -3,6 +3,7 @@ import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-d
 import { Toaster } from 'sonner';
 import { BadgeSync } from '@/application/push/use-badge-sync';
 import { AuthGate } from '@/presentation/components/layout/auth-gate';
+import { NewTaskDialog } from '@/presentation/components/task/new-task-dialog';
 import { InboxPage } from '@/presentation/pages/inbox-page';
 import { NewTaskPage } from '@/presentation/pages/new-task-page';
 import { SettingsPage } from '@/presentation/pages/settings-page';
@@ -29,6 +30,7 @@ export function App() {
       <Router>
         <AuthGate>
           <BadgeSync />
+          <NewTaskDialog />
           <Routes>
             <Route path="/" element={<Navigate to="/today" replace />} />
             <Route path="/today" element={<TodayPage />} />

@@ -10,10 +10,20 @@ import {
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useMemo } from 'react';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useNavigate } from 'react-router-dom';
-import { useTasks, useToggleTask } from '@/application/task/task-queries';
+import { toast } from 'sonner';
+import { useReorderTasks, useTasks, useToggleTask } from '@/application/task/task-queries';
 import { AppShell } from '@/presentation/components/layout/app-shell';
 import { EmptyState } from '@/presentation/components/task/empty-state';
+import { SortableTaskItem } from '@/presentation/components/task/sortable-task-item';
+import {
+  DropContainer,
+  OVERDUE_CONTAINER_ID,
+  TaskDndBoard,
+  dayContainerId,
+  type BoardContainer,
+} from '@/presentation/components/task/task-dnd-board';
 import { TaskItem } from '@/presentation/components/task/task-item';
 import { TaskListSkeleton } from '@/presentation/components/task/task-skeleton';
 
@@ -21,6 +31,7 @@ export function TodayPage() {
   const todayDate = today();
   const navigate = useNavigate();
   const toggle = useToggleTask();
+  const reorder = useReorderTasks();
 
   // Tout ce qui est dû aujourd'hui ou avant : le retard fait partie de la
   // journée, il ne doit pas rester invisible dans une vue passée.
@@ -42,6 +53,13 @@ export function TodayPage() {
   );
   const overdue = open.filter((task) => isOverdue(task, todayDate));
   const dueToday = open.filter((task) => task.dueDate === todayDate);
+  const containers = useMemo<BoardContainer[]>(
+    () => [
+      { id: OVERDUE_CONTAINER_ID, date: null, tasks: overdue },
+      { id: dayContainerId(todayDate), date: todayDate, tasks: dueToday },
+    ],
+    [overdue, dueToday, todayDate],
+  );
   const total = overdue.length + dueToday.length;
   const minutes = estimatedMinutes([...overdue, ...dueToday]);
 
@@ -81,44 +99,78 @@ export function TodayPage() {
         />
       ) : (
         <div className="space-y-6">
-          {overdue.length > 0 && (
-            <section>
-              <h2 className="px-1 pb-1.5 text-sm font-semibold text-destructive">
-                En retard · {overdue.length}
-              </h2>
-              <div className="space-y-1">
-                {overdue.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    showDate
-                    onToggle={handleToggle}
-                    onOpen={(t) => navigate(`/task/${t.id}`)}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+          <TaskDndBoard
+            containers={containers}
+            onMove={(move) =>
+              reorder.mutate(
+                { moves: [move] },
+                { onError: () => toast.error('Déplacement non enregistré') },
+              )
+            }
+          >
+            {(lists) => {
+              const late = lists[OVERDUE_CONTAINER_ID] ?? [];
+              const now = lists[dayContainerId(todayDate)] ?? [];
+              return (
+                <div className="space-y-6">
+                  {late.length > 0 && (
+                    <section>
+                      <h2 className="px-1 pb-1.5 text-sm font-semibold text-destructive">
+                        En retard · {late.length}
+                      </h2>
+                      {/* Glissables vers « Aujourd'hui », sans ordre propre : leurs
+                          échéances diffèrent. */}
+                      <SortableContext
+                        id={OVERDUE_CONTAINER_ID}
+                        items={late.map((task) => task.id)}
+                        strategy={() => null}
+                      >
+                        <div className="space-y-1">
+                          {late.map((task) => (
+                            <SortableTaskItem
+                              key={task.id}
+                              task={task}
+                              showDate
+                              onToggle={handleToggle}
+                              onOpen={(t) => navigate(`/task/${t.id}`)}
+                            />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </section>
+                  )}
 
-          {dueToday.length > 0 && (
-            <section>
-              {overdue.length > 0 && (
-                <h2 className="px-1 pb-1.5 text-sm font-semibold text-muted-foreground">
-                  Aujourd'hui
-                </h2>
-              )}
-              <div className="space-y-1">
-                {dueToday.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    onToggle={handleToggle}
-                    onOpen={(t) => navigate(`/task/${t.id}`)}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+                  {(now.length > 0 || late.length > 0) && (
+                    <section>
+                      {late.length > 0 && (
+                        <h2 className="px-1 pb-1.5 text-sm font-semibold text-muted-foreground">
+                          Aujourd'hui
+                        </h2>
+                      )}
+                      <DropContainer id={dayContainerId(todayDate)}>
+                        <SortableContext
+                          id={dayContainerId(todayDate)}
+                          items={now.map((task) => task.id)}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          <div className="space-y-1">
+                            {now.map((task) => (
+                              <SortableTaskItem
+                                key={task.id}
+                                task={task}
+                                onToggle={handleToggle}
+                                onOpen={(t) => navigate(`/task/${t.id}`)}
+                              />
+                            ))}
+                          </div>
+                        </SortableContext>
+                      </DropContainer>
+                    </section>
+                  )}
+                </div>
+              );
+            }}
+          </TaskDndBoard>
 
           {total === 0 && (
             <p className="px-1 py-2 text-sm text-muted-foreground">

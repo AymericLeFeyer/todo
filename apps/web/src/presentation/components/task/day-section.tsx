@@ -7,8 +7,7 @@ import { Plus } from 'lucide-react';
 import { useOpenNewTask } from '@/presentation/hooks/use-new-task';
 import { cn } from '@/shared/lib/utils';
 import { SortableTaskItem } from './sortable-task-item';
-
-export const DAY_DROPPABLE_PREFIX = 'day:';
+import { dayContainerId } from './task-dnd-board';
 
 export interface DaySectionProps {
   date: DateOnly;
@@ -24,7 +23,7 @@ export interface DaySectionProps {
 export function DaySection({ date, tasks, onToggle, onOpen }: DaySectionProps) {
   const openNewTask = useOpenNewTask();
   const { setNodeRef, isOver } = useDroppable({
-    id: `${DAY_DROPPABLE_PREFIX}${date}`,
+    id: dayContainerId(date),
     data: { type: 'day', date },
   });
 

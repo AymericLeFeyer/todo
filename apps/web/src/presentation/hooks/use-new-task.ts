@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useSyncExternalStore, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 /**
@@ -58,12 +58,56 @@ function primeKeyboard(): void {
   primerTimeout = setTimeout(removePrimer, 2000);
 }
 
-/** Navigue vers `/new` en levant le clavier au passage. */
+/**
+ * Sur bureau (écran large, pointeur précis) l'ajout s'ouvre dans une fenêtre
+ * par-dessus la vue en cours plutôt que sur un écran dédié : pas de clavier
+ * virtuel à lever, et on garde le contexte sous les yeux.
+ */
+const DESKTOP_QUERY = '(min-width: 768px) and (pointer: fine)';
+
+export function isDesktop(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+export interface NewTaskDialogState {
+  open: boolean;
+  query: string;
+  /** Change à chaque ouverture : remet le formulaire à zéro. */
+  session: number;
+}
+
+let dialogState: NewTaskDialogState = { open: false, query: '', session: 0 };
+const listeners = new Set<() => void>();
+
+function setDialogState(next: NewTaskDialogState): void {
+  dialogState = next;
+  for (const listener of listeners) listener();
+}
+
+export function closeNewTaskDialog(): void {
+  setDialogState({ ...dialogState, open: false });
+}
+
+export function useNewTaskDialog(): NewTaskDialogState {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => dialogState,
+  );
+}
+
+/** Ouvre l'ajout : fenêtre sur bureau, sinon `/new` en levant le clavier. */
 export function useOpenNewTask(): (query?: string) => void {
   const navigate = useNavigate();
 
   return useCallback(
     (query = '') => {
+      if (isDesktop()) {
+        setDialogState({ open: true, query, session: dialogState.session + 1 });
+        return;
+      }
       primeKeyboard();
       navigate(`/new${query}`);
     },

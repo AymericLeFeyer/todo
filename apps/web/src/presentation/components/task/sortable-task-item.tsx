@@ -27,7 +27,7 @@ export function SortableTaskItem({ task, ...props }: SortableTaskItemProps) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn('group/drag relative', isDragging ? 'z-10 cursor-grabbing' : 'cursor-grab')}
+      className={cn('group/drag relative', isDragging ? 'cursor-grabbing' : 'cursor-grab')}
       {...attributes}
       {...listeners}
     >

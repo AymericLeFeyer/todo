@@ -37,7 +37,8 @@ export function TaskItem({
       className={cn(
         'group flex items-start gap-3 rounded-xl bg-card px-3 py-3 transition-colors',
         'border border-transparent hover:border-border',
-        isDragging && 'opacity-60 shadow-lg ring-2 ring-primary/40',
+        // Le fantôme laissé en place : la vraie carte est dans l'overlay.
+        isDragging && 'opacity-30 ring-1 ring-primary/30',
         className,
       )}
     >
