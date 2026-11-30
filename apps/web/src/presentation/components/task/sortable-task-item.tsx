@@ -32,13 +32,19 @@ export function SortableTaskItem({ task, ...props }: SortableTaskItemProps) {
       {...listeners}
     >
       <TaskItem task={task} isDragging={isDragging} {...props} className="pr-9" />
-      <GripVertical
-        className={cn(
-          'pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/50 transition-opacity',
-          isDragging ? 'opacity-100' : 'opacity-70 group-hover/drag:opacity-100',
-        )}
+      {/* Vraie zone de saisie (pas pointer-events-none) : large, sans scroll au
+          doigt, ses événements remontent aux écouteurs de la ligne. */}
+      <div
+        className="absolute inset-y-0 right-0 flex w-11 touch-none select-none items-center justify-center"
         aria-hidden
-      />
+      >
+        <GripVertical
+          className={cn(
+            'size-4 text-muted-foreground/50 transition-opacity',
+            isDragging ? 'opacity-100' : 'opacity-70 group-hover/drag:opacity-100',
+          )}
+        />
+      </div>
     </div>
   );
 }

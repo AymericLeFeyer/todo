@@ -20,7 +20,7 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { positionForIndex, type DateOnly, type Task } from '@todo/core';
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TaskItem } from './task-item';
 
 export const DAY_DROPPABLE_PREFIX = 'day:';
@@ -78,6 +78,23 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
   );
   const dateOf = useMemo(() => new Map(containers.map((c) => [c.id, c.date])), [containers]);
   const lists = draft ?? base;
+
+  // Après un dépôt, le brouillon (déjà dans l'ordre final) reste affiché
+  // jusqu'à ce que le cache reflète le déplacement ; le filet de sécurité
+  // évite qu'il ne reste collé si rien ne change.
+  const settling = useRef(false);
+  const signature = useMemo(
+    () =>
+      containers
+        .map((c) => c.tasks.map((t) => `${t.id}:${t.dueDate}:${t.position}`).join(','))
+        .join('|'),
+    [containers],
+  );
+  useEffect(() => {
+    if (!settling.current) return;
+    settling.current = false;
+    setDraft(null);
+  }, [signature]);
 
   const findContainer = (source: Record<string, Task[]>, id: UniqueIdentifier) => {
     if (id in source) return String(id);
@@ -181,9 +198,15 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
     const index = list.findIndex((item) => item.id === dragged.id);
     if (containerId === start.containerId && index === start.index) return setDraft(null);
 
+    // On affiche l'ordre final tout de suite : sans cela la tâche revenait à
+    // sa place d'origine le temps que le cache soit à jour.
+    setDraft({ ...current, [containerId]: list });
+    settling.current = true;
     onMove({ id: task.id, dueDate: date, position: positionForIndex(list, index, task.id) });
-    // Rend la main au cache (mis à jour de façon optimiste) au prochain tour.
-    setTimeout(() => setDraft(null), 400);
+    setTimeout(() => {
+      settling.current = false;
+      setDraft(null);
+    }, 1500);
   };
 
   const handleDragCancel = () => {
