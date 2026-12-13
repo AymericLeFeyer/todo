@@ -1,4 +1,4 @@
-// Centre de contrôle : le scan des orbites de la semaine, « En bref », les indices et les tendances.
+// Centre de contrôle : le scan « Pile de la semaine », « En bref », les indices et les tendances.
 import { addDays, fromDateOnly, today } from '@todo/core';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -42,7 +42,7 @@ import {
   slateScore,
   type ControlData,
 } from '@/presentation/components/control/metrics';
-import { OrbitScan } from '@/presentation/components/control/orbit-scan';
+import { StackScan } from '@/presentation/components/control/stack-scan';
 import { useOpenNewTask } from '@/presentation/hooks/use-new-task';
 
 const habitText = (h: number) => h.toFixed(1).replace('.', ',');
@@ -108,7 +108,7 @@ export function ControlPage() {
       <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr] lg:gap-4 [&>*]:min-w-0">
         <div ref={scanRef} className="scroll-mt-20">
           <Panel className="h-full overflow-hidden !p-0">
-            <OrbitScan d={d} tags={tags} focus={focus} pin={pin} onPin={setPinned} />
+            <StackScan d={d} tags={tags} focus={focus} pin={pin} onPin={setPinned} />
           </Panel>
         </div>
 

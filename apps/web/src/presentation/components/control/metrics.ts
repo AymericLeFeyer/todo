@@ -16,6 +16,13 @@ export const HABIT_DAYS = 28;
 /** Points perdus par jour de retard d’une tâche, et plafond de jours comptés par tâche. */
 export const DEBT_POINTS = 4;
 export const DEBT_CAP_DAYS = 10;
+/** Poids d’une tâche sans durée estimée dans la pile de la semaine (minutes). */
+export const DEFAULT_MINUTES = 15;
+
+/** Poids d’une tâche dans la pile : sa durée estimée, ou DEFAULT_MINUTES sans durée. */
+export const taskWeight = (task: Task) => task.duration ?? DEFAULT_MINUTES;
+export const stackMinutes = (tasks: readonly Task[]) =>
+  tasks.reduce((n, t) => n + taskWeight(t), 0);
 
 /** Jour (local) où une tâche a été terminée. */
 export const completedDay = (task: Task): DateOnly | null =>
@@ -34,6 +41,8 @@ export interface ControlData {
   history: { date: DateOnly; count: number }[];
   /** Complétions moyennes par jour sur les HABIT_DAYS jours d’avant ; null sans historique. */
   habit: number | null;
+  /** Même habitude en minutes (poids de la pile) : la capacité d’une journée ; null sans historique. */
+  habitMinutes: number | null;
   /** Charge du jour : à faire aujourd’hui (retards compris) + déjà fait. */
   load: number;
   minutesToday: number;
@@ -65,9 +74,12 @@ export function buildControl(open: Task[], done: Task[], todayDate: DateOnly): C
     .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
 
   const byDay = new Map<DateOnly, number>();
+  const minutesByDay = new Map<DateOnly, number>();
   for (const task of done) {
     const day = completedDay(task);
-    if (day) byDay.set(day, (byDay.get(day) ?? 0) + 1);
+    if (!day) continue;
+    byDay.set(day, (byDay.get(day) ?? 0) + 1);
+    minutesByDay.set(day, (minutesByDay.get(day) ?? 0) + taskWeight(task));
   }
   const history = Array.from({ length: HISTORY_DAYS }, (_, i) => {
     const date = addDays(todayDate, i - HISTORY_DAYS + 1);
@@ -82,6 +94,10 @@ export function buildControl(open: Task[], done: Task[], todayDate: DateOnly): C
   const habitDays = firstActive < 0 ? [] : past.slice(firstActive);
   const habit =
     habitDays.length >= 3 ? habitDays.reduce((n, d) => n + d.count, 0) / habitDays.length : null;
+  const habitMinutes =
+    habitDays.length >= 3
+      ? habitDays.reduce((n, d) => n + (minutesByDay.get(d.date) ?? 0), 0) / habitDays.length
+      : null;
 
   let onTime = 0;
   let dated = 0;
@@ -101,6 +117,7 @@ export function buildControl(open: Task[], done: Task[], todayDate: DateOnly): C
     doneToday,
     history,
     habit,
+    habitMinutes,
     load: todayOpen.length + doneToday.length,
     minutesToday: estimatedMinutes(todayOpen),
     punctual: { onTime, dated },

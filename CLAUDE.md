@@ -49,7 +49,7 @@ apps/web/src/
 ├── infrastructure/        http/client.ts, task/, tag/, system/, pwa/ (sw, badge, push, register)
 └── presentation/          components/{kit,task,layout,control}, pages/, hooks/, styles/index.css
                            kit = briques propres (Chip, FloatingPop, Modal, Calendar) au style Vibe Design
-                           control = scan « Orbites de la semaine » + calculs des indices (metrics.ts)
+                           control = scan « Pile de la semaine » (stack-scan.tsx) + calculs des indices et de la capacité (metrics.ts)
 ```
 
 **Le domaine vit dans `packages/core`** et sert aux deux apps : le calcul de

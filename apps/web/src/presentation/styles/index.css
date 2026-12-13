@@ -60,21 +60,17 @@
   border-radius: 0 !important;
 }
 
-/* Scan « Orbites de la semaine » : balayage et anneau du présent. */
-.orbit-sweep {
-  animation: orbit-sweep 9s linear infinite;
+/* Scan « Pile de la semaine » : la prochaine pièce de l’Inbox flotte au-dessus du puits. */
+.stack-next {
+  animation: stack-next 1.8s ease-in-out infinite alternate;
 }
-.orbit-spin {
-  animation: orbit-sweep 60s linear infinite reverse;
-}
-@keyframes orbit-sweep {
+@keyframes stack-next {
   to {
-    transform: rotate(360deg);
+    transform: translateY(3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orbit-sweep,
-  .orbit-spin {
+  .stack-next {
     animation: none;
   }
 }

@@ -10,9 +10,11 @@ API REST que d'autres applications consomment.
   compteur sur l'icône (iOS 16.4+). Interface en
   [Vibe Design](https://github.com/AymericLeFeyer/vibe-design) (thème « salle de
   contrôle », sombre et clair).
-- **Centre de contrôle** (accueil `/` dans un navigateur) : le scan « Orbites de
-  la semaine » (les retards au cœur, une orbite par jour, l'Inbox au bord, chaque
-  tâche est un écho coloré par son tag), « En bref » et trois indices
+- **Centre de contrôle** (accueil `/` dans un navigateur) : le scan « Pile de la
+  semaine », un puits à la Tetris (une colonne par jour où chaque tâche est un
+  bloc haut comme sa durée et coloré par son tag, une ligne de capacité tirée de
+  ton rythme habituel, le trop-plein des retards à gauche, la file de l'Inbox
+  au-dessus, le bac « Fait » à droite), « En bref » et trois indices
   (ponctualité, équilibre de la journée, ardoise des retards). L'app installée
   s'ouvre directement sur la liste du jour.
 - **Ajout en plein écran** : une seule zone de frappe,
