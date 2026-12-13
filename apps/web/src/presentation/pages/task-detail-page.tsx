@@ -1,7 +1,13 @@
-import type { DateOnly, Task, TaskDuration, TaskRecurrence } from '@todo/core';
+import {
+  today,
+  type DateOnly,
+  type Task,
+  type TaskDuration,
+  type TaskRecurrence,
+} from '@todo/core';
 import { Check, RotateCcw, Trash2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import {
   useDeleteTask,
@@ -13,17 +19,16 @@ import { DueDateChips } from '@/presentation/components/task/due-date-chips';
 import { DurationChips } from '@/presentation/components/task/duration-chips';
 import { RecurrenceChips } from '@/presentation/components/task/recurrence-chips';
 import { TagPicker } from '@/presentation/components/task/tag-picker';
-import { Button } from '@/presentation/components/ui/button';
-import { Textarea } from '@/presentation/components/ui/textarea';
+import { HudPop } from 'vibe-design';
 
-/** Fiche d'une tâche : même vocabulaire de puces que l'écran d'ajout. */
+/** Fiche d’une tâche : même vocabulaire de puces que l’écran d’ajout. */
 export function TaskDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: task } = useTask(id);
 
-  if (!task) return <div className="min-h-dvh bg-background" />;
+  if (!task) return <div className="min-h-dvh" />;
 
-  // La `key` remonte le formulaire quand on passe d'une tâche à l'autre :
+  // La `key` remonte le formulaire quand on passe d’une tâche à l’autre :
   // les brouillons de titre et de notes repartent des bonnes valeurs sans
   // effet de synchronisation.
   return <TaskDetailForm key={task.id} task={task} />;
@@ -53,7 +58,7 @@ function TaskDetailForm({ task }: { task: Task }) {
 
   const saveTitle = () => {
     const trimmed = title.trim();
-    // Un titre vide n'a pas de sens : on remet celui qui est enregistré.
+    // Un titre vide n’a pas de sens : on remet celui qui est enregistré.
     if (trimmed.length === 0) {
       setTitle(saved.current.title);
       return;
@@ -72,7 +77,7 @@ function TaskDetailForm({ task }: { task: Task }) {
 
   /**
    * Bouton principal : il ferme la fiche en enregistrant les champs libres.
-   * Cocher la tâche est une action distincte, plus bas — « terminer » l'édition
+   * Cocher la tâche est une action distincte, plus bas — « terminer » l’édition
    * et « terminer » la tâche ne doivent pas se confondre dans un même bouton.
    */
   const saveAndClose = () => {
@@ -81,82 +86,98 @@ function TaskDetailForm({ task }: { task: Task }) {
     navigate(-1);
   };
 
+  const late = !completed && task.dueDate !== null && task.dueDate < today();
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <header className="safe-top flex items-center justify-between px-2 py-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col">
+      <header className="safe-top flex items-center justify-between border-b border-line-soft px-2 py-2">
+        <button
+          type="button"
+          className="flex size-10 items-center justify-center rounded-md text-muted transition hover:text-text"
+          onClick={() => navigate(-1)}
+          aria-label="Fermer"
+        >
           <X className="size-5" />
-          <span className="sr-only">Fermer</span>
-        </Button>
-        <Button size="sm" onClick={saveAndClose}>
+        </button>
+        <span className="label !text-hud/80">// Fiche</span>
+        <button type="button" className="btn btn-primary" onClick={saveAndClose}>
           <Check className="size-4" />
           Enregistrer
-        </Button>
+        </button>
       </header>
 
-      <div className="flex-1 space-y-4 px-4 pt-2">
-        <Textarea
+      <div className="flex-1 space-y-4 px-4 pt-4">
+        <textarea
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           onBlur={saveTitle}
           rows={2}
-          className="min-h-16 resize-none border-0 px-0 text-xl leading-snug focus-visible:ring-0"
+          aria-label="Titre"
+          className={`field-bare min-h-16 w-full resize-none font-display !text-xl leading-snug ${completed ? 'text-muted line-through' : ''}`}
         />
 
-        <Textarea
+        <textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           onBlur={saveNotes}
           placeholder="Notes"
-          className="min-h-20 resize-none border-0 px-0 text-sm focus-visible:ring-0"
+          aria-label="Notes"
+          className="field-bare min-h-20 w-full resize-none !text-sm text-text/85"
         />
 
-        <div className="space-y-3 pt-2">
-          <Field label="Pour quand">
-            <DueDateChips
-              value={task.dueDate}
-              onChange={(value: DateOnly | null) =>
-                // Sans échéance, une répétition n'a plus d'ancre : les deux
-                // champs se vident ensemble.
-                patch(value === null ? { dueDate: null, recurrence: null } : { dueDate: value })
-              }
-            />
-          </Field>
-          <Field label="Durée estimée">
-            <DurationChips
-              value={task.duration}
-              onChange={(value: TaskDuration | null) => patch({ duration: value })}
-            />
-          </Field>
-          {task.dueDate !== null && (
-            <Field label="Répétition">
-              <RecurrenceChips
-                value={task.recurrence}
-                onChange={(value: TaskRecurrence | null) => patch({ recurrence: value })}
+        <HudPop
+          title="Planification"
+          tone={completed ? 'good' : late ? 'bad' : undefined}
+          word={completed ? 'Terminée' : late ? 'En retard' : undefined}
+          className="w-full max-w-none"
+        >
+          <div className="space-y-3">
+            <Field label="Pour quand">
+              <DueDateChips
+                value={task.dueDate}
+                onChange={(value: DateOnly | null) =>
+                  // Sans échéance, une répétition n’a plus d’ancre : les deux
+                  // champs se vident ensemble.
+                  patch(value === null ? { dueDate: null, recurrence: null } : { dueDate: value })
+                }
               />
             </Field>
-          )}
-          <Field label="Tags">
-            <TagPicker
-              value={task.tags.map((tag) => tag.slug)}
-              onChange={(slugs) => patch({ tags: slugs })}
-            />
-          </Field>
-        </div>
+            <Field label="Durée estimée">
+              <DurationChips
+                value={task.duration}
+                onChange={(value: TaskDuration | null) => patch({ duration: value })}
+              />
+            </Field>
+            {task.dueDate !== null && (
+              <Field label="Répétition">
+                <RecurrenceChips
+                  value={task.recurrence}
+                  onChange={(value: TaskRecurrence | null) => patch({ recurrence: value })}
+                />
+              </Field>
+            )}
+            <Field label="Tags">
+              <TagPicker
+                value={task.tags.map((tag) => tag.slug)}
+                onChange={(slugs) => patch({ tags: slugs })}
+              />
+            </Field>
+          </div>
+        </HudPop>
       </div>
 
-      <div className="safe-bottom space-y-1 px-4 py-4">
-        <Button
-          variant={completed ? 'secondary' : 'outline'}
-          className="w-full"
+      <div className="safe-bottom space-y-1.5 px-4 py-4">
+        <button
+          type="button"
+          className={`btn w-full !py-2.5 ${completed ? '' : 'btn-primary'}`}
           onClick={() => toggle.mutate({ id: task.id, completed: !completed })}
         >
           {completed ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
           {completed ? 'Rouvrir la tâche' : 'Marquer comme terminée'}
-        </Button>
-        <Button
-          variant="ghost"
-          className="w-full text-destructive hover:bg-destructive/10"
+        </button>
+        <button
+          type="button"
+          className="btn w-full border-transparent bg-transparent !py-2.5 !text-bad hover:!border-bad/40 hover:bg-bad/10"
           onClick={() => {
             remove.mutate(task.id);
             navigate(-1);
@@ -164,7 +185,7 @@ function TaskDetailForm({ task }: { task: Task }) {
         >
           <Trash2 className="size-4" />
           Supprimer la tâche
-        </Button>
+        </button>
       </div>
     </div>
   );
@@ -173,9 +194,7 @@ function TaskDetailForm({ task }: { task: Task }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="pb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+      <p className="label pb-1.5 !text-[9.5px]">{label}</p>
       {children}
     </div>
   );

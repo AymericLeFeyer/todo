@@ -1,15 +1,15 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore, type RefObject } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 /**
- * Ouvre l'écran d'ajout avec le clavier déjà levé.
+ * Ouvre l’écran d’ajout avec le clavier déjà levé.
  *
- * iOS n'ouvre le clavier que pour un `focus()` déclenché dans le geste de
- * l'utilisateur : au moment du tap sur « + », le champ de l'écran d'ajout
- * n'existe pas encore, et un `autoFocus` au montage arrive trop tard (il place
+ * iOS n’ouvre le clavier que pour un `focus()` déclenché dans le geste de
+ * l’utilisateur : au moment du tap sur « + », le champ de l’écran d’ajout
+ * n’existe pas encore, et un `autoFocus` au montage arrive trop tard (il place
  * le curseur, sans clavier). On focalise donc un champ leurre pendant le tap,
  * puis on lui passe la main dès que le vrai champ est monté — Safari
- * considère qu'il s'agit du même geste et garde le clavier ouvert.
+ * considère qu’il s’agit du même geste et garde le clavier ouvert.
  */
 
 let primer: HTMLInputElement | null = null;
@@ -32,8 +32,8 @@ function primeKeyboard(): void {
   input.setAttribute('aria-hidden', 'true');
   input.tabIndex = -1;
   // Le champ doit rester dans le viewport et rendu : Safari ignore le focus
-  // sur un élément `display:none` ou hors écran. Un carré d'un pixel
-  // transparent fait l'affaire, et 16px de police évite le zoom automatique.
+  // sur un élément `display:none` ou hors écran. Un carré d’un pixel
+  // transparent fait l’affaire, et 16px de police évite le zoom automatique.
   input.style.cssText = [
     'position:fixed',
     'top:50%',
@@ -53,13 +53,13 @@ function primeKeyboard(): void {
   input.focus({ preventScroll: true });
   primer = input;
 
-  // Filet de sécurité : si l'écran d'ajout ne se monte pas (navigation
+  // Filet de sécurité : si l’écran d’ajout ne se monte pas (navigation
   // annulée), le leurre ne doit pas rester à traîner dans le DOM.
   primerTimeout = setTimeout(removePrimer, 2000);
 }
 
 /**
- * Sur bureau (écran large, pointeur précis) l'ajout s'ouvre dans une fenêtre
+ * Sur bureau (écran large, pointeur précis) l’ajout s’ouvre dans une fenêtre
  * par-dessus la vue en cours plutôt que sur un écran dédié : pas de clavier
  * virtuel à lever, et on garde le contexte sous les yeux.
  */
@@ -98,7 +98,7 @@ export function useNewTaskDialog(): NewTaskDialogState {
   );
 }
 
-/** Ouvre l'ajout : fenêtre sur bureau, sinon `/new` en levant le clavier. */
+/** Ouvre l’ajout : fenêtre sur bureau, sinon `/new` en levant le clavier. */
 export function useOpenNewTask(): (query?: string) => void {
   const navigate = useNavigate();
 
@@ -117,11 +117,11 @@ export function useOpenNewTask(): (query?: string) => void {
 
 /**
  * Donne le focus au champ de saisie dès son montage, en reprenant le clavier
- * ouvert par `useOpenNewTask` si l'écran vient d'un tap sur « + ».
+ * ouvert par `useOpenNewTask` si l’écran vient d’un tap sur « + ».
  */
 export function useAutoFocus(ref: RefObject<HTMLTextAreaElement | null>): void {
   useLayoutEffect(() => {
-    // L'ordre compte : focaliser la cible avant de retirer le leurre, sinon
+    // L’ordre compte : focaliser la cible avant de retirer le leurre, sinon
     // le `blur` intermédiaire referme le clavier.
     ref.current?.focus({ preventScroll: true });
     removePrimer();

@@ -8,7 +8,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 
-  /** L'utilisateur doit (re)saisir le mot de passe de l'instance. */
+  /** L’utilisateur doit (re)saisir le mot de passe de l’instance. */
   get isUnauthorized(): boolean {
     return this.status === 401;
   }
@@ -21,8 +21,8 @@ interface RequestOptions {
 }
 
 /**
- * Point d'entrée unique vers l'API : aucun `fetch` ne doit être écrit dans un
- * composant. La PWA étant servie par la même origine que l'API, les cookies de
+ * Point d’entrée unique vers l’API : aucun `fetch` ne doit être écrit dans un
+ * composant. La PWA étant servie par la même origine que l’API, les cookies de
  * session suivent automatiquement.
  */
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {

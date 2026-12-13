@@ -1,11 +1,20 @@
 # Todo
 
+[![Vibe Design](https://img.shields.io/badge/Vibe%20Design-1.5.2-0ea5e9)](https://github.com/AymericLeFeyer/vibe-design)
+
 Gestionnaire de tâches personnel, auto-hébergé, pensé pour le mobile. Deux
 usages : les tâches du quotidien, et le pilotage de la chaîne **AyLabs** via une
 API REST que d'autres applications consomment.
 
 - **PWA mobile-first** installable sur l'écran d'accueil, avec pastille de
-  compteur sur l'icône (iOS 16.4+).
+  compteur sur l'icône (iOS 16.4+). Interface en
+  [Vibe Design](https://github.com/AymericLeFeyer/vibe-design) (thème « salle de
+  contrôle », sombre et clair).
+- **Centre de contrôle** (accueil `/` dans un navigateur) : le scan « Orbites de
+  la semaine » (les retards au cœur, une orbite par jour, l'Inbox au bord, chaque
+  tâche est un écho coloré par son tag), « En bref » et trois indices
+  (ponctualité, équilibre de la journée, ardoise des retards). L'app installée
+  s'ouvre directement sur la liste du jour.
 - **Ajout en plein écran** : une seule zone de frappe,
   `Monter la vidéo demain 30min #aylabs` remplit échéance, durée et tags.
 - **Agenda vertical infini** avec glisser-déposer d'un jour à l'autre.
@@ -181,7 +190,7 @@ Monorepo npm en Domain-Driven Design ; le détail vit dans [CLAUDE.md](CLAUDE.md
 ```
 packages/core   @todo/core — domaine pur partagé (entités, positions, parseur)
 apps/api        Fastify + SQLite : API REST, Web Push, résumé quotidien
-apps/web        React + Vite + Tailwind + shadcn/ui : la PWA
+apps/web        React + Vite + Tailwind + Vibe Design : la PWA
 ```
 
 Le domaine est partagé, pas dupliqué : le calcul des positions du

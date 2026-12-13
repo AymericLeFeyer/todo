@@ -1,6 +1,6 @@
 # CLAUDE.md — Todo
 
-Dernière mise à jour : 2026-09-23
+Dernière mise à jour : 2026-12-13
 
 Gestionnaire de tâches auto-hébergé (homelab, accès VPN). PWA mobile-first +
 API REST filtrable par tags consommée par AyLabs.
@@ -10,11 +10,18 @@ API REST filtrable par tags consommée par AyLabs.
 - Monorepo **npm workspaces** (pas de pnpm sur la machine), Node 24, TypeScript 6 strict
 - `packages/core` — domaine pur partagé, Zod 4
 - `apps/api` — Fastify 5, better-sqlite3 13, web-push, node-cron
-- `apps/web` — React 19, Vite 8, Tailwind 4, **shadcn/ui** (choix figé), TanStack Query 5, dnd-kit
-- Identité : couleur primaire bleue (`oklch(0.55 0.22 258)` en clair,
-  `oklch(0.64 0.19 258)` en sombre) ; le rouge reste réservé au retard et aux
-  actions destructives. Icônes générées par `apps/web/scripts/generate-icons.mjs`
-  (fond plein, sans coin transparent : chaque plateforme applique son propre masque)
+- `apps/web` — React 19, Vite 8, Tailwind 4, **Vibe Design 1.5.2** (design system
+  commun des apps, paquet `vibe-design` installé depuis la release GitHub ; a
+  remplacé shadcn/ui à la demande de l'utilisateur — ne pas réintroduire de
+  second design system), react-router 7, TanStack Query 5, dnd-kit
+- Identité : thème « salle de contrôle » de Vibe Design (cyan `--hud`, sombre et
+  clair). Couleurs de données : celles des tags (palette du domaine) et
+  `--c-done` / `--c-slate` (centre de contrôle) dans `styles/index.css`. Le rouge
+  (`--bad`) reste réservé au retard et aux actions destructives. Icône
+  `public/logo.svg` (case cochée cyan + lignes, fond `#05080d` ; le tableau de
+  bord Glance pointe sur `/logo.svg`), PNG générés par
+  `apps/web/scripts/generate-icons.mjs` (fond plein, sans coin transparent :
+  chaque plateforme applique son propre masque)
 - Tests : Vitest 5 (`--project core`, `--project api`)
 - CI : GitHub Actions (lint, format, typecheck, tests) puis publication de
   l'image sur `ghcr.io/aymericlefeyer/todo` en amd64 + arm64 à chaque push sur
@@ -40,8 +47,9 @@ apps/api/src/
 apps/web/src/
 ├── application/           hooks TanStack Query (task-queries, tag-queries, use-badge-sync)
 ├── infrastructure/        http/client.ts, task/, tag/, system/, pwa/ (sw, badge, push, register)
-├── presentation/          components/{ui,task,layout}, pages/, hooks/
-└── shared/lib/utils.ts    cn()
+└── presentation/          components/{kit,task,layout,control}, pages/, hooks/, styles/index.css
+                           kit = briques propres (Chip, FloatingPop, Modal, Calendar) au style Vibe Design
+                           control = scan « Orbites de la semaine » + calculs des indices (metrics.ts)
 ```
 
 **Le domaine vit dans `packages/core`** et sert aux deux apps : le calcul de
@@ -128,6 +136,7 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
 
 | Route                   | Page                                                                        |
 | ----------------------- | --------------------------------------------------------------------------- |
+| `/`                     | Centre de contrôle : scan, « En bref », indices, tendances                  |
 | `/today`                | Retards + tâches du jour, puis « Terminées aujourd'hui » (reprise possible) |
 | `/upcoming`             | Agenda vertical infini, glisser-déposer                                     |
 | `/inbox`                | Tâches sans échéance                                                        |
@@ -138,17 +147,17 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
 
 ## Hooks
 
-| Hook                                                  | Fichier                                   | Rôle                                                    |
-| ----------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------- |
-| `useTasks(query, enabled)`                            | `application/task/task-queries.ts`        | Liste filtrée                                           |
-| `useTask(id)` / `useTodayStats()`                     | idem                                      | Détail / compteur pastille                              |
-| `useCreateTask` / `useUpdateTask`                     | idem                                      | Invalident `['tasks']`                                  |
-| `useToggleTask` / `useDeleteTask` / `useReorderTasks` | idem                                      | **Mutations optimistes** avec restauration sur erreur   |
-| `useTags` / `useCreateTag` / `useDeleteTag`           | `application/tag/tag-queries.ts`          |                                                         |
-| `useBadgeSync` / `BadgeSync`                          | `application/push/use-badge-sync.ts`      | Pose `setAppBadge` à chaque changement                  |
-| `useInfiniteDays()`                                   | `presentation/hooks/use-infinite-days.ts` | Fenêtre de jours étendue par IntersectionObserver       |
-| `useHeaderHeight()`                                   | `presentation/hooks/use-header-height.ts` | Publie `--app-header-height` pour les en-têtes collants |
-| `useOpenNewTask()` / `useAutoFocus(ref)`              | `presentation/hooks/use-new-task.ts`      | Ouvre `/new` clavier levé, puis rend le focus au champ  |
+| Hook                                                  | Fichier                                   | Rôle                                                                       |
+| ----------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| `useTasks(query, enabled)`                            | `application/task/task-queries.ts`        | Liste filtrée                                                              |
+| `useTask(id)` / `useTodayStats()`                     | idem                                      | Détail / compteur pastille                                                 |
+| `useCreateTask` / `useUpdateTask`                     | idem                                      | Invalident `['tasks']`                                                     |
+| `useToggleTask` / `useDeleteTask` / `useReorderTasks` | idem                                      | **Mutations optimistes** avec restauration sur erreur                      |
+| `useTags` / `useCreateTag` / `useDeleteTag`           | `application/tag/tag-queries.ts`          |                                                                            |
+| `useBadgeSync` / `BadgeSync`                          | `application/push/use-badge-sync.ts`      | Pose `setAppBadge` à chaque changement                                     |
+| `useInfiniteDays()`                                   | `presentation/hooks/use-infinite-days.ts` | Fenêtre de jours étendue par IntersectionObserver                          |
+| `useHeaderHeight()`                                   | `presentation/hooks/use-header-height.ts` | Hauteur de l'en-tête de Vibe Design (téléphone) dans `--app-header-height` |
+| `useOpenNewTask()` / `useAutoFocus(ref)`              | `presentation/hooks/use-new-task.ts`      | Ouvre `/new` clavier levé, puis rend le focus au champ                     |
 
 ## Patterns et conventions
 
@@ -181,21 +190,25 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
   Un avertissement est journalisé au démarrage.
 - **Zones sûres iOS** : tout ce qui se colle à un bord doit composer avec
   `env(safe-area-inset-*)` — l'en-tête (`safe-top`), la barre d'onglets, et les
-  notifications, dont le décalage passe par les props `offset` / `mobileOffset`
+  notifications (`VibeToaster`, au-dessus de la barre du bas ; ancien décalage par `offset` / `mobileOffset`
   de sonner. Sans cela, les messages disparaissent sous l'heure de l'iPhone.
-- **Thème clair/sombre, système par défaut** : `.dark` sur `<html>` est posé
-  par un script bloquant en tête d'`index.html` (avant tout rendu, pour éviter
-  le flash du mauvais thème), puis tenu à jour à chaud par
-  `infrastructure/system/theme.ts` (`watchSystemTheme`, appelé depuis
-  `main.tsx`) — pas de bascule manuelle, uniquement `prefers-color-scheme`.
-  Les variables des deux thèmes existaient déjà dans `globals.css` ; seul le
-  verrouillage sur `dark` empêchait le clair de s'afficher. Le
-  `theme_color` du manifest PWA reste figé sur la teinte sombre : le format
-  manifeste n'admet qu'une seule valeur, sans media query.
+- **Thème clair/sombre** : géré par Vibe Design. Le plugin Vite
+  `vibeDesign({ app: 'todo' })` pose `data-theme` sur `<html>` avant le premier
+  rendu (`/vibe-theme.js`, plus les balises theme-color / color-scheme) ; choix
+  système par défaut, bascule dans l'en-tête, la barre latérale et Réglages
+  (clé `todo-theme`). Le `theme_color` du manifest reste `#05080d`.
+- **Centre de contrôle** (`/`) : les indices se calculent côté client à partir
+  de `GET /api/tasks?status=open` et `?status=done&completedFrom=` (30 jours),
+  sans route dédiée (`components/control/metrics.ts`). Le manifest ouvre l'app
+  installée sur `/today` (`start_url`) : sur téléphone, la liste du jour reste
+  à un geste ; le bouton « + » flottant (et la touche `n` sur ordinateur) est
+  présent sur toutes les pages du cadre.
+- **Notifications (toasts)** : `VibeToaster` (en bas, au-dessus de la barre du
+  bas sur téléphone).
 - **Barre de statut iOS toujours illisible en clair sans bandeau dédié** :
   `black-translucent` (nécessaire pour l'en-tête edge-to-edge) fixe les icônes
   de la barre de statut en blanc quel que soit le thème de l'app. `AppShell`
-  pose donc un bandeau `bg-black/40` haut de `env(safe-area-inset-top)`,
+  (`layout.tsx`) pose donc un bandeau `bg-black/40` haut de `env(safe-area-inset-top)`,
   toujours sombre indépendamment du thème — sans lui, l'heure et la batterie
   deviennent invisibles sur fond clair.
 - **Clavier virtuel** : iOS ne redimensionne pas la fenêtre à son ouverture, si
@@ -245,5 +258,9 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
 - **Deux fichiers compose** : `docker-compose.yml` construit localement,
   `docker-compose.portainer.yml` tire l'image GHCR (Portainer n'a pas le dépôt
   et ne peut rien construire).
+- **Vibe Design est livré en sources TypeScript** : `apps/web/tsconfig.json`
+  désactive `noUncheckedIndexedAccess` (le paquet n'est pas écrit pour cette
+  option). Le paquet importe `react-router` : la PWA l'utilise directement (plus
+  de `react-router-dom`).
 - **`@todo/core` doit être compilé** (`npm run build -w @todo/core`) avant le
   typecheck de l'API ; la PWA, elle, pointe sur les sources via un alias Vite.

@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import 'vibe-design/theme.css';
+
+/*
+  Todo ne définit que ce qui lui est propre ; le style commun (tokens sombre et
+  clair, polices, panneaux, boutons, fenêtres HUD) vient de Vibe Design.
+  Couleurs de données : celles des tags, portées par chaque tag (palette du
+  domaine, `TAG_COLORS`). Le rouge (`--bad`) reste réservé au retard et aux
+  actions destructives.
+*/
+
+/* Couleurs de données propres au centre de contrôle (une famille = une couleur). */
+:root {
+  --c-done: #2fbf9b; /* tâches terminées, ponctualité */
+  --c-slate: #a78bfa; /* ardoise (dette des retards) */
+}
+:root[data-theme='light'] {
+  --c-done: #0b8f70;
+  --c-slate: #7451e8;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    overscroll-behavior-y: none;
+  }
+
+  /* 16 px au moins : en dessous, Safari zoome sur le champ à la prise de focus. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Champ « nu » (titre, notes) : pas de cadre ni de fond, le panneau autour suffit. */
+@utility field-bare {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Scan « Orbites de la semaine » : balayage et anneau du présent. */
+.orbit-sweep {
+  animation: orbit-sweep 9s linear infinite;
+}
+.orbit-spin {
+  animation: orbit-sweep 60s linear infinite reverse;
+}
+@keyframes orbit-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-sweep,
+  .orbit-spin {
+    animation: none;
+  }
+}

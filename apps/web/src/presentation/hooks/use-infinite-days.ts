@@ -6,10 +6,10 @@ const PAGE_DAYS = 14;
 const MAX_DAYS = 365;
 
 /**
- * Fenêtre de jours de l'agenda, étendue quand la sentinelle de bas de liste
+ * Fenêtre de jours de l’agenda, étendue quand la sentinelle de bas de liste
  * devient visible. On ne virtualise pas : la liste reste un vrai DOM, ce qui
  * garde le glisser-déposer entre sections simple et fiable, et la volumétrie
- * d'un usage personnel ne justifie pas la complexité inverse.
+ * d’un usage personnel ne justifie pas la complexité inverse.
  */
 export function useInfiniteDays(): {
   from: DateOnly;
@@ -30,7 +30,7 @@ export function useInfiniteDays(): {
           setDayCount((count) => Math.min(count + PAGE_DAYS, MAX_DAYS));
         }
       },
-      // On charge avant d'atteindre le bas : le scroll ne doit jamais buter.
+      // On charge avant d’atteindre le bas : le scroll ne doit jamais buter.
       { rootMargin: '600px 0px' },
     );
     observerRef.current.observe(node);

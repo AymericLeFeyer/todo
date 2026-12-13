@@ -1,17 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Lock } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError } from '@/infrastructure/http/client';
 import { systemApi } from '@/infrastructure/system/system-api';
-import { Button } from '@/presentation/components/ui/button';
-import { Input } from '@/presentation/components/ui/input';
+import { ScanBackdrop } from 'vibe-design';
 
 export const authKeys = { status: ['auth', 'status'] as const };
 
 /**
- * Affiche l'écran de saisie du mot de passe tant que la session n'est pas
- * ouverte. Quand aucun `APP_PASSWORD` n'est configuré côté serveur, cet écran
- * ne s'affiche jamais : l'instance est alors en mode réseau de confiance.
+ * Affiche l’écran de saisie du mot de passe tant que la session n’est pas
+ * ouverte. Quand aucun `APP_PASSWORD` n’est configuré côté serveur, cet écran
+ * ne s’affiche jamais : l’instance est alors en mode réseau de confiance.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   const { data: status, isPending } = useQuery({
@@ -22,7 +21,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   });
 
   if (isPending) {
-    return <div className="flex min-h-dvh items-center justify-center text-muted-foreground" />;
+    return <div className="min-h-dvh" />;
   }
 
   if (status?.authRequired && !status.authenticated) return <LoginScreen />;
@@ -45,37 +44,53 @@ function LoginScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-6">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-        <div className="flex flex-col items-center gap-2 pb-2 text-center">
-          <div className="rounded-full bg-secondary p-3">
-            <Lock className="size-5" />
+    <main className="grid min-h-dvh place-items-center px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="panel relative grid w-full max-w-sm gap-5 overflow-hidden p-7"
+      >
+        <ScanBackdrop />
+        <div className="relative flex items-center gap-3">
+          <img src="/logo.svg" alt="" className="size-10" />
+          <div>
+            <h1 className="font-display text-2xl font-semibold uppercase leading-none tracking-tight glow">
+              Todo
+            </h1>
+            <p className="label mt-1 !text-[9px]">tâches du quotidien</p>
           </div>
-          <h1 className="text-xl font-semibold">Todo</h1>
-          <p className="text-sm text-muted-foreground">
-            Cette instance est protégée par un mot de passe.
-          </p>
         </div>
+        <p className="relative text-sm text-muted">
+          Cette instance est protégée par un mot de passe.
+        </p>
 
-        <Input
-          type="password"
-          autoFocus
-          autoComplete="current-password"
-          placeholder="Mot de passe"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <label className="relative grid gap-1.5">
+          <span className="label !text-[9.5px]">Mot de passe</span>
+          <input
+            type="password"
+            autoFocus
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-invalid={!!login.error}
+            aria-describedby={login.error ? 'login-error' : undefined}
+          />
+        </label>
 
         {login.error && (
-          <p className="text-sm text-destructive">
+          <p id="login-error" role="alert" className="relative -mt-2 text-sm text-bad">
             {login.error instanceof ApiError ? login.error.message : 'Connexion impossible'}
           </p>
         )}
 
-        <Button type="submit" className="w-full" disabled={login.isPending}>
+        <button
+          type="submit"
+          className="btn btn-primary relative w-full !py-2.5"
+          disabled={login.isPending}
+        >
+          <LogIn className="size-4" />
           {login.isPending ? 'Connexion…' : 'Se connecter'}
-        </Button>
+        </button>
       </form>
-    </div>
+    </main>
   );
 }

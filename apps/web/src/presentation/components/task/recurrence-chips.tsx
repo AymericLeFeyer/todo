@@ -1,6 +1,6 @@
 import { TASK_RECURRENCES, recurrenceLabel, type TaskRecurrence } from '@todo/core';
 import { Ban, Repeat } from 'lucide-react';
-import { Chip } from '@/presentation/components/ui/chip';
+import { Chip, ChipRow } from '@/presentation/components/kit/chip';
 
 export interface RecurrenceChipsProps {
   value: TaskRecurrence | null;
@@ -8,15 +8,15 @@ export interface RecurrenceChipsProps {
 }
 
 /**
- * Rangée « Répétition ». Terminer une tâche répétée engendre l'occurrence
+ * Rangée « Répétition ». Terminer une tâche répétée engendre l’occurrence
  * suivante : la case cochée reste dans le bilan du jour, la prochaine est
- * déjà posée dans l'agenda.
+ * déjà posée dans l’agenda.
  */
 export function RecurrenceChips({ value, onChange }: RecurrenceChipsProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ChipRow>
       <Chip active={value === null} onClick={() => onChange(null)}>
-        <Ban className="size-4" />
+        <Ban />
         Une fois
       </Chip>
       {TASK_RECURRENCES.map((recurrence) => (
@@ -25,10 +25,10 @@ export function RecurrenceChips({ value, onChange }: RecurrenceChipsProps) {
           active={value === recurrence}
           onClick={() => onChange(value === recurrence ? null : recurrence)}
         >
-          <Repeat className="size-4" />
+          <Repeat />
           {recurrenceLabel(recurrence)}
         </Chip>
       ))}
-    </div>
+    </ChipRow>
   );
 }

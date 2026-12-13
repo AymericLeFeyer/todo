@@ -53,8 +53,8 @@ export interface TaskDndBoardProps {
  *
  * Le déplacement se fait sur une copie locale des listes, mise à jour pendant
  * le survol (`onDragOver`) : la tâche change de liste en direct et les autres
- * s'écartent pour lui faire de la place, comme le ferait une liste unique.
- * Au dépôt, on ne calcule qu'une position et on envoie un seul déplacement.
+ * s’écartent pour lui faire de la place, comme le ferait une liste unique.
+ * Au dépôt, on ne calcule qu’une position et on envoie un seul déplacement.
  */
 export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps) {
   const [draft, setDraft] = useState<Record<string, Task[]> | null>(null);
@@ -79,9 +79,9 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
   const dateOf = useMemo(() => new Map(containers.map((c) => [c.id, c.date])), [containers]);
   const lists = draft ?? base;
 
-  // Après un dépôt, le brouillon (déjà dans l'ordre final) reste affiché
-  // jusqu'à ce que le cache reflète le déplacement ; le filet de sécurité
-  // évite qu'il ne reste collé si rien ne change.
+  // Après un dépôt, le brouillon (déjà dans l’ordre final) reste affiché
+  // jusqu’à ce que le cache reflète le déplacement ; le filet de sécurité
+  // évite qu’il ne reste collé si rien ne change.
   const settling = useRef(false);
   const signature = useMemo(
     () =>
@@ -103,8 +103,8 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
 
   /**
    * Collision en deux temps : le pointeur décide du conteneur visé, puis la
-   * tâche la plus proche de son centre à l'intérieur donne l'index. Sans cela,
-   * le centre d'une longue journée battait celui de ses propres tâches.
+   * tâche la plus proche de son centre à l’intérieur donne l’index. Sans cela,
+   * le centre d’une longue journée battait celui de ses propres tâches.
    */
   const collisionDetection = useCallback<CollisionDetection>(
     (args) => {
@@ -146,7 +146,7 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
       if (!previous) return previous;
       const from = findContainer(previous, dragged.id);
       const to = findContainer(previous, over.id);
-      // Le retard se vide au glisser mais ne reçoit rien : il n'a pas de date.
+      // Le retard se vide au glisser mais ne reçoit rien : il n’a pas de date.
       if (!from || !to || from === to || !dateOf.get(to)) return previous;
 
       const fromItems = previous[from] ?? [];
@@ -179,8 +179,8 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
     const start = origin.current;
     const current = draft;
     const task = active;
-    // Le brouillon reste affiché jusqu'à la fin de la requête : la liste
-    // serveur n'est mise à jour qu'après un aller-retour, et rendre la main
+    // Le brouillon reste affiché jusqu’à la fin de la requête : la liste
+    // serveur n’est mise à jour qu’après un aller-retour, et rendre la main
     // plus tôt ferait sauter la tâche à son ancienne place un instant.
     finish();
 
@@ -198,8 +198,8 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
     const index = list.findIndex((item) => item.id === dragged.id);
     if (containerId === start.containerId && index === start.index) return setDraft(null);
 
-    // On affiche l'ordre final tout de suite : sans cela la tâche revenait à
-    // sa place d'origine le temps que le cache soit à jour.
+    // On affiche l’ordre final tout de suite : sans cela la tâche revenait à
+    // sa place d’origine le temps que le cache soit à jour.
     setDraft({ ...current, [containerId]: list });
     settling.current = true;
     onMove({ id: task.id, dueDate: date, position: positionForIndex(list, index, task.id) });
@@ -230,7 +230,7 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
           <TaskItem
             task={active}
             onToggle={() => {}}
-            className="cursor-grabbing shadow-xl ring-1 ring-primary/40"
+            className="cursor-grabbing !border-hud/60 !bg-overlay shadow-[0_12px_32px_-12px_var(--shadow),0_0_18px_-6px_var(--hud)]"
           />
         )}
       </DragOverlay>
@@ -238,7 +238,7 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
   );
 }
 
-/** Zone déposable simple, pour les listes qui ne sont pas des jours de l'agenda. */
+/** Zone déposable simple, pour les listes qui ne sont pas des jours de l’agenda. */
 export function DropContainer({
   id,
   className,
@@ -252,8 +252,8 @@ export function DropContainer({
   return (
     <div
       ref={setNodeRef}
-      className={`${className ?? ''} min-h-11 rounded-xl transition-colors ${
-        isOver ? 'bg-primary/10 ring-1 ring-primary/40' : ''
+      className={`${className ?? ''} min-h-11 rounded-lg transition-colors ${
+        isOver ? 'bg-hud/8 ring-1 ring-hud/40' : ''
       }`}
     >
       {children}

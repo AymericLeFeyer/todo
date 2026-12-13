@@ -1,7 +1,7 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { NewTaskForm } from '@/presentation/components/task/new-task-form';
 
-/** Écran d'ajout plein écran (mobile) : voir `NewTaskForm`. */
+/** Écran d’ajout plein écran (mobile) : voir `NewTaskForm`. */
 export function NewTaskPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

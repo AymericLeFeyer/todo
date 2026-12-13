@@ -4,6 +4,10 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
     "jsx": "react-jsx",
     "noEmit": true,
+    // Vibe Design est livré en sources TypeScript et vérifié avec la PWA ; il
+    // n'est pas écrit pour cette option (« e is possibly undefined » sur une
+    // déstructuration d'entrées de ResizeObserver).
+    "noUncheckedIndexedAccess": false,
     "allowImportingTsExtensions": true,
     "types": ["vite/client"],
     "paths": {

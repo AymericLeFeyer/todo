@@ -29,11 +29,11 @@ export async function getSubscription(): Promise<PushSubscription | null> {
 }
 
 /**
- * Demande l'autorisation puis enregistre l'abonnement côté serveur.
+ * Demande l’autorisation puis enregistre l’abonnement côté serveur.
  *
- * Sur iOS, `Notification.requestPermission()` n'aboutit que depuis une PWA
- * installée sur l'écran d'accueil et en réponse à un geste de l'utilisateur :
- * l'appel doit rester déclenché par un clic.
+ * Sur iOS, `Notification.requestPermission()` n’aboutit que depuis une PWA
+ * installée sur l’écran d’accueil et en réponse à un geste de l’utilisateur :
+ * l’appel doit rester déclenché par un clic.
  */
 export async function subscribeToPush(): Promise<PushStatus> {
   if (!isPushSupported()) return 'unsupported';

@@ -30,7 +30,7 @@ export function useTodayStats() {
   return useQuery<TodayStats>({
     queryKey: taskKeys.stats(),
     queryFn: () => taskApi.todayStats(),
-    // La pastille doit rester juste même si l'app est restée ouverte
+    // La pastille doit rester juste même si l’app est restée ouverte
     // toute la journée ou si AyLabs a écrit entre-temps.
     refetchInterval: 5 * 60 * 1000,
     refetchOnWindowFocus: true,
@@ -40,7 +40,7 @@ export function useTodayStats() {
 /**
  * Applique une transformation à toutes les listes de tâches en cache.
  * Le glisser-déposer et la case à cocher doivent réagir immédiatement : on ne
- * peut pas attendre l'aller-retour réseau avant de redessiner.
+ * peut pas attendre l’aller-retour réseau avant de redessiner.
  */
 function patchCachedLists(client: QueryClient, transform: (tasks: Task[]) => Task[]): void {
   client.setQueriesData<Task[]>({ queryKey: taskKeys.lists() }, (tasks) =>

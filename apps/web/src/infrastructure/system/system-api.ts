@@ -19,7 +19,7 @@ export const systemApi = {
   logout: () => http.post<{ ok: boolean }>('/api/auth/logout'),
 
   listApiKeys: () => http.get<{ keys: ApiKey[] }>('/api/api-keys').then((payload) => payload.keys),
-  /** La clé en clair n'est renvoyée qu'ici : elle n'est plus jamais lisible ensuite. */
+  /** La clé en clair n’est renvoyée qu’ici : elle n’est plus jamais lisible ensuite. */
   createApiKey: (name: string) => http.post<ApiKey & { key: string }>('/api/api-keys', { name }),
   deleteApiKey: (id: string) => http.delete<void>(`/api/api-keys/${id}`),
 

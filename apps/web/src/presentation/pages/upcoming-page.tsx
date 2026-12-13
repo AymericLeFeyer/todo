@@ -1,10 +1,10 @@
 import { SortableContext } from '@dnd-kit/sortable';
 import { buildAgenda, type Task } from '@todo/core';
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useReorderTasks, useTasks, useToggleTask } from '@/application/task/task-queries';
-import { AppShell } from '@/presentation/components/layout/app-shell';
+import { GroupTitle, Page } from '@/presentation/components/layout/page';
 import { DaySection } from '@/presentation/components/task/day-section';
 import { SortableTaskItem } from '@/presentation/components/task/sortable-task-item';
 import {
@@ -17,9 +17,9 @@ import { TaskListSkeleton } from '@/presentation/components/task/task-skeleton';
 import { useInfiniteDays } from '@/presentation/hooks/use-infinite-days';
 
 /**
- * Agenda vertical continu : une section par jour, du jour même jusqu'au bout
- * du défilement, précédée du retard. Les tâches se déplacent d'un jour à
- * l'autre au glisser-déposer.
+ * Agenda vertical continu : une section par jour, du jour même jusqu’au bout
+ * du défilement, précédée du retard. Les tâches se déplacent d’un jour à
+ * l’autre au glisser-déposer.
  */
 export function UpcomingPage() {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function UpcomingPage() {
   const toggle = useToggleTask();
   const reorder = useReorderTasks();
 
-  // `to` sans `from` ramène aussi le retard : il se range en tête de l'agenda.
+  // `to` sans `from` ramène aussi le retard : il se range en tête de l’agenda.
   const { data: tasks, isPending } = useTasks({ status: 'open', to });
   const agenda = useMemo(() => buildAgenda(tasks ?? [], from, to), [tasks, from, to]);
 
@@ -47,10 +47,10 @@ export function UpcomingPage() {
     toggle.mutate({ id: task.id, completed: task.completedAt === null });
 
   return (
-    <AppShell
-      title="Agenda"
-      subtitle="Glisse une tâche pour la déplacer d'un jour à l'autre"
-      newTaskQuery={`?date=${from}`}
+    <Page
+      kicker="Agenda"
+      title="Les jours à venir"
+      subtitle="Glisse une tâche pour la déplacer d’un jour à l’autre (appui long au doigt)."
     >
       {isPending ? (
         <TaskListSkeleton rows={6} />
@@ -71,17 +71,15 @@ export function UpcomingPage() {
                 <div className="space-y-5">
                   {overdue.length > 0 && (
                     <section>
-                      <h2 className="px-1 pb-1.5 text-sm font-semibold text-destructive">
-                        En retard · {overdue.length}
-                      </h2>
+                      <GroupTitle tone="late">En retard · {overdue.length}</GroupTitle>
                       {/* Déplaçables vers un jour, pas réordonnables : repousser
-                          un retard à aujourd'hui est le geste le plus fréquent. */}
+                          un retard à aujourd’hui est le geste le plus fréquent. */}
                       <SortableContext
                         id={OVERDUE_CONTAINER_ID}
                         items={overdue.map((task) => task.id)}
                         strategy={() => null}
                       >
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           {overdue.map((task) => (
                             <SortableTaskItem
                               key={task.id}
@@ -112,6 +110,6 @@ export function UpcomingPage() {
           }}
         </TaskDndBoard>
       )}
-    </AppShell>
+    </Page>
   );
 }
