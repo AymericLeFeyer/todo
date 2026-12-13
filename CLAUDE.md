@@ -10,7 +10,7 @@ API REST filtrable par tags consommée par AyLabs.
 - Monorepo **npm workspaces** (pas de pnpm sur la machine), Node 24, TypeScript 6 strict
 - `packages/core` — domaine pur partagé, Zod 4
 - `apps/api` — Fastify 5, better-sqlite3 13, web-push, node-cron
-- `apps/web` — React 19, Vite 8, Tailwind 4, **Vibe Design 1.5.2** (design system
+- `apps/web` — React 19, Vite 8, Tailwind 4, **Vibe Design 1.6.0** (design system
   commun des apps, paquet `vibe-design` installé depuis la release GitHub ; a
   remplacé shadcn/ui à la demande de l'utilisateur — ne pas réintroduire de
   second design system), react-router 7, TanStack Query 5, dnd-kit
