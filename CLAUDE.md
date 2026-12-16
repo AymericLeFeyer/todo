@@ -1,6 +1,6 @@
 # CLAUDE.md — Todo
 
-Dernière mise à jour : 2026-12-13
+Dernière mise à jour : 2026-12-16
 
 Gestionnaire de tâches auto-hébergé (homelab, accès VPN). PWA mobile-first +
 API REST filtrable par tags consommée par AyLabs.
@@ -15,8 +15,7 @@ API REST filtrable par tags consommée par AyLabs.
   remplacé shadcn/ui à la demande de l'utilisateur — ne pas réintroduire de
   second design system), react-router 7, TanStack Query 5, dnd-kit
 - Identité : thème « salle de contrôle » de Vibe Design (cyan `--hud`, sombre et
-  clair). Couleurs de données : celles des tags (palette du domaine) et
-  `--c-done` / `--c-slate` (centre de contrôle) dans `styles/index.css`. Le rouge
+  clair). Couleurs de données : celles des tags (palette du domaine). Le rouge
   (`--bad`) reste réservé au retard et aux actions destructives. Icône
   `public/logo.svg` (case cochée cyan + lignes, fond `#05080d` ; le tableau de
   bord Glance pointe sur `/logo.svg`), PNG générés par
@@ -47,9 +46,9 @@ apps/api/src/
 apps/web/src/
 ├── application/           hooks TanStack Query (task-queries, tag-queries, use-badge-sync)
 ├── infrastructure/        http/client.ts, task/, tag/, system/, pwa/ (sw, badge, push, register)
-└── presentation/          components/{kit,task,layout,control}, pages/, hooks/, styles/index.css
+└── presentation/          components/{kit,task,layout}, pages/, hooks/, styles/index.css, embed.ts
                            kit = briques propres (Chip, FloatingPop, Modal, Calendar) au style Vibe Design
-                           control = scan « Pile de la semaine » (stack-scan.tsx) + calculs des indices et de la capacité (metrics.ts)
+                           layout = cadre complet (layout.tsx) et cadre du mode intégré (embed-layout.tsx)
 ```
 
 **Le domaine vit dans `packages/core`** et sert aux deux apps : le calcul de
@@ -136,7 +135,7 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
 
 | Route                   | Page                                                                        |
 | ----------------------- | --------------------------------------------------------------------------- |
-| `/`                     | Centre de contrôle : scan, « En bref », indices, tendances                  |
+| `/`                     | Redirige vers `/today` (le centre de contrôle a été retiré)                 |
 | `/today`                | Retards + tâches du jour, puis « Terminées aujourd'hui » (reprise possible) |
 | `/upcoming`             | Agenda vertical infini, glisser-déposer                                     |
 | `/inbox`                | Tâches sans échéance                                                        |
@@ -197,12 +196,18 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
   rendu (`/vibe-theme.js`, plus les balises theme-color / color-scheme) ; choix
   système par défaut, bascule dans l'en-tête, la barre latérale et Réglages
   (clé `todo-theme`). Le `theme_color` du manifest reste `#05080d`.
-- **Centre de contrôle** (`/`) : les indices se calculent côté client à partir
-  de `GET /api/tasks?status=open` et `?status=done&completedFrom=` (30 jours),
-  sans route dédiée (`components/control/metrics.ts`). Le manifest ouvre l'app
-  installée sur `/today` (`start_url`) : sur téléphone, la liste du jour reste
-  à un geste ; le bouton « + » flottant (et la touche `n` sur ordinateur) est
-  présent sur toutes les pages du cadre.
+- **Pas de centre de contrôle** : il a existé (scan, indices) et a été retiré à
+  la demande de l'utilisateur, jugé inutile. L'accueil est « Aujourd'hui » ; ne
+  pas le réintroduire. Le bouton « + » flottant (et la touche `n` sur
+  ordinateur) est présent sur toutes les pages du cadre.
+- **Mode intégré** (`presentation/embed.ts`) : ouvert dans une iframe (Creator
+  Studio, page « applications externes »), Todo le détecte seul
+  (`window.self !== window.top`) et n'affiche que « Aujourd'hui » et l'« Agenda »
+  dans `EmbedLayout` : ni barre latérale, ni en-tête, ni barre du bas, ni
+  réglages, fond sans grille (`html[data-embed]`). `?embed=1` / `?embed=0` le
+  forcent, mémorisé en `sessionStorage`. Sans ce mode, les deux cadres
+  (studio + Todo) s'empilaient et l'app était inutilisable sur téléphone. Le
+  studio retire de son côté le liseré autour de l'iframe Todo.
 - **Notifications (toasts)** : `VibeToaster` (en bas, au-dessus de la barre du
   bas sur téléphone).
 - **Barre de statut iOS toujours illisible en clair sans bandeau dédié** :
@@ -238,6 +243,13 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
   `GripVertical` (décorative, sans écouteurs propres) pour signaler que toute
   la ligne se glisse ; elle est estompée par défaut et pleine au survol
   (souris) ou pendant le glisser (tactile, où il n'y a pas de survol).
+- **Zones de dépôt remesurées en continu** (`MeasuringStrategy.Always` dans
+  `TaskDndBoard`) : la tâche quitte sa liste pendant le glisser et le bouton
+  « Ajouter » d'un jour vide apparaît ou disparaît, donc tout ce qui suit se
+  décale. Mesurées une seule fois au départ, les zones restaient à leur ancienne
+  place et la tâche atterrissait un ou deux jours trop loin. Les lignes portent
+  aussi `select-none` et `-webkit-touch-callout: none`, sans quoi l'appui long
+  d'iOS sélectionne le texte avant que le glisser ne démarre.
 - **Pas de virtualisation dans l'agenda**, volontairement : elle casserait le
   dépôt inter-sections pour un gain nul à cette volumétrie.
 - **Le heredoc bash convertit `\uXXXX`.** Pour écrire une séquence unicode

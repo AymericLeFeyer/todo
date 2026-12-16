@@ -27,7 +27,12 @@ export function SortableTaskItem({ task, ...props }: SortableTaskItemProps) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cx('group/drag relative', isDragging ? 'cursor-grabbing' : 'cursor-grab')}
+      // Sans `select-none` ni callout coupé, l’appui long d’iOS sélectionne le
+      // texte ou ouvre son menu avant que le glisser ne démarre.
+      className={cx(
+        'group/drag relative select-none [-webkit-touch-callout:none]',
+        isDragging ? 'cursor-grabbing' : 'cursor-grab',
+      )}
       {...attributes}
       {...listeners}
     >

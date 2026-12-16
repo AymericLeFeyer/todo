@@ -29,8 +29,7 @@ export default defineConfig({
         background_color: '#05080d',
         display: 'standalone',
         orientation: 'portrait',
-        // L'app installée (téléphone) s'ouvre sur la liste du jour ; dans un
-        // navigateur, l'accueil « / » est le centre de contrôle.
+        // L'app installée s'ouvre sur la liste du jour (« / » y redirige aussi).
         start_url: '/today',
         scope: '/',
         icons: [

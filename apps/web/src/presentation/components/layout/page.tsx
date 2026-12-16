@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PageHeader, cx } from 'vibe-design';
+import { isEmbedded } from '@/presentation/embed';
 
 /**
  * Une page dans le cadre : l’en-tête commun de Vibe Design (nom de la page en
@@ -18,6 +19,21 @@ export function Page({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  // Intégré, les onglets du cadre nomment déjà la page : seul le résumé reste.
+  if (isEmbedded) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        {(subtitle || actions) && (
+          <div className="flex items-center gap-3 px-1 text-sm text-muted">
+            {subtitle}
+            {actions && <div className="ml-auto">{actions}</div>}
+          </div>
+        )}
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>

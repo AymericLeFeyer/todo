@@ -9,16 +9,6 @@
   actions destructives.
 */
 
-/* Couleurs de données propres au centre de contrôle (une famille = une couleur). */
-:root {
-  --c-done: #2fbf9b; /* tâches terminées, ponctualité */
-  --c-slate: #a78bfa; /* ardoise (dette des retards) */
-}
-:root[data-theme='light'] {
-  --c-done: #0b8f70;
-  --c-slate: #7451e8;
-}
-
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
@@ -60,17 +50,7 @@
   border-radius: 0 !important;
 }
 
-/* Scan « Pile de la semaine » : la prochaine pièce de l’Inbox flotte au-dessus du puits. */
-.stack-next {
-  animation: stack-next 1.8s ease-in-out infinite alternate;
-}
-@keyframes stack-next {
-  to {
-    transform: translateY(3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stack-next {
-    animation: none;
-  }
+/* Mode intégré (iframe) : fond uni, sans la grille du thème, pour se fondre dans l’app hôte. */
+:root[data-embed] body {
+  background-image: none;
 }

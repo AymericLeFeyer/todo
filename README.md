@@ -16,7 +16,7 @@ Gestionnaire de tâches auto-hébergé, pensé pour le mobile, avec une API REST
 
 <br/>
 
-<img src=".github/assets/controle.png" alt="Centre de contrôle : la pile de la semaine (retards, jours, Inbox, fait), « En bref » et les trois indices" width="900" />
+<img src=".github/assets/aujourdhui.png" alt="Aujourd’hui : les retards, les tâches du jour avec durée et tags, et celles déjà terminées" width="900" />
 
 </div>
 
@@ -26,102 +26,50 @@ Gestionnaire de tâches auto-hébergé, pensé pour le mobile, avec une API REST
   compteur sur l’icône (iOS 16.4+). Interface en
   [Vibe Design](https://github.com/AymericLeFeyer/vibe-design) (thème « salle de
   contrôle », sombre et clair).
-- **Centre de contrôle** (accueil `/` dans un navigateur) : la pile de la
-  semaine, « En bref » et trois indices, détaillés [plus bas](#le-centre-de-contrôle).
-  L’app installée s’ouvre directement sur la liste du jour.
+- **Aujourd’hui** en page d’accueil : les retards, puis les tâches du jour,
+  puis celles déjà terminées.
 - **Ajout en plein écran** (en fenêtre sur ordinateur) : une seule zone de
   frappe, `Monter la vidéo demain 30min #aylabs` remplit échéance, durée et tags.
 - **Agenda vertical infini** avec glisser-déposer d’un jour à l’autre.
 - **Tâches répétées** (chaque jour, semaine, mois, année).
 - **API REST** filtrable par tags, authentifiée par clé.
 - **100 % local** : SQLite, aucun service externe.
+- **Mode intégré** pour une autre app (iframe) : Aujourd’hui et Agenda seuls,
+  sans cadre ni réglages (voir [Intégrer Todo dans une autre app](#intégrer-todo-dans-une-autre-app)).
 
 ## En images
 
 <table>
 <tr>
-<td width="50%"><img src=".github/assets/scan-hud.png" alt="Clic sur l’étiquette « Retard » du scan : fenêtre HUD avec le nombre de retards, le plus ancien, les jours dus et la liste" /></td>
 <td width="50%"><img src=".github/assets/aujourdhui.png" alt="Aujourd’hui : les retards, les tâches du jour avec durée et tags, et celles déjà terminées" /></td>
-</tr>
-<tr>
-<td><img src=".github/assets/indice.png" alt="Carte de l’indice d’ardoise : 100 moins 4 points par jour de retard" /></td>
-<td><img src=".github/assets/agenda.png" alt="Agenda : les jours à venir, une tâche se glisse d’un jour à l’autre" /></td>
+<td width="50%"><img src=".github/assets/agenda.png" alt="Agenda : les jours à venir, une tâche se glisse d’un jour à l’autre" /></td>
 </tr>
 <tr>
 <td><img src=".github/assets/inbox.png" alt="Inbox : les tâches sans date à planifier" /></td>
 <td><img src=".github/assets/tags.png" alt="Tags : chaque tag avec sa couleur et son nombre de tâches en cours" /></td>
 </tr>
 <tr>
-<td><img src=".github/assets/controle-clair.png" alt="Centre de contrôle en thème clair" /></td>
 <td><img src=".github/assets/reglages.png" alt="Réglages : pastille et notifications, clés API, thème" /></td>
+<td><img src=".github/assets/ajout.png" alt="Ajout d’une tâche sur téléphone : la saisie rapide reconnaît « demain », « 30min » et « #aylabs »" /></td>
 </tr>
 </table>
-
-<p align="center">
-<img src=".github/assets/mobile-controle.png" alt="Centre de contrôle sur téléphone" width="280" />
-&nbsp;
-<img src=".github/assets/ajout.png" alt="Ajout d’une tâche sur téléphone : la saisie rapide reconnaît « demain », « 30min » et « #aylabs »" width="280" />
-</p>
 
 Thème sombre, clair ou celui du système ; sur téléphone, la navigation passe en
 bas de l’écran. Les captures sont faites sur des données inventées.
 
-## Le centre de contrôle
+## Intégrer Todo dans une autre app
 
-### Le scan « Pile de la semaine »
+Ouvert dans une iframe (Creator Studio, tableau de bord…), Todo passe tout seul
+en **mode intégré** : ni barre latérale, ni en-tête, ni barre du bas, ni
+réglages, fond transparent. Il ne reste que deux onglets, **Aujourd’hui** et
+**Agenda**, le bouton d’ajout et la fiche d’une tâche. Le mode se force aussi
+par l’adresse : `?embed=1` (et `?embed=0` pour revenir à l’app complète dans
+cet onglet).
 
-Un puits à la Tetris : une colonne par jour, d’aujourd’hui à dans six jours.
-Chaque tâche ouverte y est un bloc empilé dans la colonne de son échéance,
-d’autant plus haut que sa durée estimée est longue (15 min, 30 min, 1 h ; une
-tâche sans durée pèse 15 min), coloré par son premier tag.
-
-- **Ligne de capacité** (pointillés) : ce que tu termines d’habitude en une
-  journée, en minutes, moyenne des 28 jours précédents (arrondie à 5 min).
-  Une colonne qui la dépasse est saturée, avec le trop-plein affiché au-dessus
-  (`+1 h 20`).
-- **Trop-plein des retards**, à gauche : les tâches ouvertes à échéance passée,
-  les plus anciennes au fond, chacune avec son âge en jours.
-- **File d’attente de l’Inbox**, au-dessus : les tâches sans date, qui
-  attendent d’être lâchées dans un jour.
-- **Bac « Fait »**, à droite : ce qui a été terminé aujourd’hui, éteint.
-
-Les étiquettes autour du puits (Retard, Aujourd’hui, Demain, Inbox en haut ;
-les deux tags les plus présents de la semaine, Semaine et Fait en bas) sont
-reliées à leur zone : le survol l’allume, un clic ouvre une fenêtre HUD avec
-le détail et un lien vers la page concernée. Un clic sur un bloc ouvre la tâche.
-
-### « En bref »
-
-Une pastille par sujet, avec un état (vert, jaune, rouge) ; un clic ouvre la
-zone correspondante du scan (sur téléphone, une fenêtre).
-
-| Pastille        | Ce qu’elle dit                                                          | Passe au jaune / rouge                                                  |
-| --------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Aujourd’hui** | tâches à faire (retards compris), temps estimé, faites, rythme habituel | jaune quand la charge du jour atteint 1,5 × l’habitude (au moins 3)     |
-| **Retards**     | nombre de tâches en retard et la plus ancienne                          | jaune dès un retard ; rouge à partir de 3, ou si le plus ancien a > 7 j |
-| **Six jours**   | tâches prévues de demain à J+6, et le jour le plus chargé               | jaune si un jour atteint 1,5 × l’habitude (au moins 3)                  |
-| **Inbox**       | tâches sans date et l’âge de la plus ancienne                           | jaune au-delà de 15                                                     |
-| **Rythme**      | tâches terminées ces 7 jours, comparées aux 7 précédents                | jaune sous la moitié de la semaine précédente                           |
-
-### Les indices
-
-Trois cadrans de 0 à 100 ; un clic sur un cadran ouvre sa carte, qui rappelle
-le calcul avec les chiffres du moment.
-
-| Indice                    | Calcul                                                                                                                                                                                                                     |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **À temps** (ponctualité) | part des tâches datées terminées sur les 30 derniers jours qui l’ont été le jour de leur échéance ou avant (chaque occurrence d’une tâche répétée compte)                                                                  |
-| **Équilibre**             | charge du jour (à faire aujourd’hui, retards compris, plus déjà fait) comparée à l’habitude, la moyenne de tâches terminées par jour sur les 28 jours précédents : 100 si charge ≤ habitude, sinon 100 × habitude ÷ charge |
-| **Ardoise**               | 100 moins 4 points par jour de retard de chaque tâche ouverte (au plus 10 jours comptés par tâche) ; 100 = rien en retard                                                                                                  |
-
-L’habitude ne compte qu’à partir du premier jour où quelque chose a été
-terminé, et il faut au moins 3 jours d’historique : avant, l’équilibre et la
-ligne de capacité restent vides.
-
-Sous le scan, quatre tuiles de tendance : tâches terminées sur 14 jours (et
-jours actifs), tâches prévues sur 7 jours (retards compris), temps estimé du
-jour, taille de l’Inbox. Les calculs vivent dans
-[`apps/web/src/presentation/components/control/metrics.ts`](apps/web/src/presentation/components/control/metrics.ts).
+L’iframe doit partager le cookie de session : servir Todo et l’app hôte sous le
+même site (par exemple `todo.mondomaine.fr` et `studio.mondomaine.fr`), ou
+laisser `APP_PASSWORD` vide derrière le VPN. Safari bloque les cookies d’un
+autre site dans une iframe.
 
 ## Démarrage rapide
 

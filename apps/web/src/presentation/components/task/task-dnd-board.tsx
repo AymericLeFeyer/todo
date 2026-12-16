@@ -2,6 +2,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
+  MeasuringStrategy,
   MouseSensor,
   TouchSensor,
   closestCenter,
@@ -218,6 +219,11 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
     <DndContext
       sensors={sensors}
       collisionDetection={collisionDetection}
+      // Les listes changent pendant le glisser (la tâche quitte sa journée, le
+      // bouton « Ajouter » d’un jour vide disparaît) : tout ce qui suit se
+      // décale. Mesurées une seule fois au départ, les zones de dépôt restaient
+      // à leur ancienne place et la tâche atterrissait un ou deux jours trop loin.
+      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       modifiers={[restrictToVerticalAxis]}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}

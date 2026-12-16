@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { today } from '@todo/core';
 import {
   CalendarDays,
-  Gauge,
   Hash,
   Inbox,
   ListTodo,
@@ -41,7 +40,6 @@ function TodayIcon({ size = 16, strokeWidth }: Pick<LucideProps, 'size' | 'strok
 }
 
 const NAV: NavItem[] = [
-  { to: '/', label: 'Contrôle', icon: Gauge, end: true },
   { to: '/today', label: 'Aujourd’hui', icon: TodayIcon },
   { to: '/upcoming', label: 'Agenda', icon: CalendarDays },
   { to: '/inbox', label: 'Inbox', icon: Inbox },
