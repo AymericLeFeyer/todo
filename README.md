@@ -7,7 +7,7 @@
 **Les tâches du quotidien, et celles de la chaîne AyLabs.**<br/>
 Gestionnaire de tâches auto-hébergé, pensé pour le mobile, avec une API REST filtrable par tags que d’autres applications consomment.
 
-[![CI](https://github.com/AymericLeFeyer/todo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AymericLeFeyer/todo/actions/workflows/ci.yml)
+[![CI](https://github.com/AymericLeFeyer/todo/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/AymericLeFeyer/todo/actions/workflows/release.yml)
 ![Node ≥ 22](https://img.shields.io/badge/node-%E2%89%A5%2022-417e38?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-2b4593?logo=typescript&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8?logo=pwa&logoColor=white)
