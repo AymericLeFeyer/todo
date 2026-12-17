@@ -1,6 +1,6 @@
 # CLAUDE.md — Todo
 
-Dernière mise à jour : 2026-12-16
+Dernière mise à jour : 2026-12-17
 
 Gestionnaire de tâches auto-hébergé (homelab, accès VPN). PWA mobile-first +
 API REST filtrable par tags consommée par AyLabs.
@@ -231,14 +231,21 @@ Routes publiques (sans authentification) : `/api/health`, `/api/auth/login`,
   principal ferme la fiche en enregistrant titre et notes, la complétion est
   une action distincte en bas d'écran. Les confondre donnait l'impression que
   modifier une tâche la faisait disparaître.
-- **Glisser-déposer, capteurs séparés souris/tactile** : `UpcomingPage` utilise
-  un `MouseSensor` (`distance: 4`, sans délai) et un `TouchSensor`
+- **Glisser-déposer, capteurs séparés souris/tactile** : `TaskDndBoard` utilise
+  un `MousePointerSensor` (`distance: 4`, sans délai) et un `TouchSensor`
   (`delay: 200, tolerance: 6`) plutôt qu'un seul `PointerSensor` partagé. Un
   délai commun aux deux annule un glisser rapide à la souris dès que le
   curseur dépasse la tolérance avant la fin du délai — c'était la cause du
   « drag & drop qui ne marche pas » au clavier/souris. Sur tactile, ce délai
   reste nécessaire : sans lui, le moindre défilement au pouce arracherait une
   tâche. Ne pas fusionner les deux capteurs.
+- **Souris sur les événements pointeur, pas `mouseup`** : `MousePointerSensor`
+  (dans `task-dnd-board.tsx`) est un `PointerSensor` qui ignore le tactile.
+  Avec le `MouseSensor` de dnd-kit, certains navigateurs n'émettaient pas le
+  `mouseup` de compatibilité au relâchement (seul `pointerup` arrivait) : on
+  saisissait la tâche sans jamais pouvoir la déposer. Le défilement
+  automatique est limité à 10 % du bord (`autoScroll`), sinon survoler le bas
+  de l'écran emportait la page plusieurs jours plus loin.
 - **Poignée de glisser-déposer** : `SortableTaskItem` affiche une icône
   `GripVertical` (décorative, sans écouteurs propres) pour signaler que toute
   la ligne se glisse ; elle est estompée par défaut et pleine au survol

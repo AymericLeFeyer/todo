@@ -3,7 +3,7 @@ import {
   DragOverlay,
   KeyboardSensor,
   MeasuringStrategy,
-  MouseSensor,
+  PointerSensor,
   TouchSensor,
   closestCenter,
   getFirstCollision,
@@ -16,13 +16,46 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type PointerSensorOptions,
   type UniqueIdentifier,
 } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { positionForIndex, type DateOnly, type Task } from '@todo/core';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import { TaskItem } from './task-item';
+
+/**
+ * Capteur souris/stylet branché sur les événements pointeur, pas sur
+ * `mousedown`/`mouseup` : certains navigateurs n’émettent pas le `mouseup` de
+ * compatibilité au relâchement (seul `pointerup` arrive), et le `MouseSensor`
+ * de dnd-kit restait alors bloqué en plein glisser — on saisissait la tâche
+ * sans jamais pouvoir la déposer. Le tactile est écarté ici : il garde son
+ * propre capteur à appui long.
+ */
+class MousePointerSensor extends PointerSensor {
+  static override activators = [
+    {
+      eventName: 'onPointerDown' as const,
+      handler: (
+        { nativeEvent: event }: ReactPointerEvent,
+        { onActivation }: PointerSensorOptions,
+      ) => {
+        if (event.pointerType === 'touch' || !event.isPrimary || event.button !== 0) return false;
+        onActivation?.({ event });
+        return true;
+      },
+    },
+  ];
+}
 
 export const DAY_DROPPABLE_PREFIX = 'day:';
 export const OVERDUE_CONTAINER_ID = 'overdue';
@@ -66,7 +99,7 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
     // Souris : démarrage sur un léger déplacement, sans délai — un délai
     // partagé avec le tactile annulerait un glisser rapide dès que le
     // curseur dépasse la tolérance avant la fin du délai.
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MousePointerSensor, { activationConstraint: { distance: 4 } }),
     // Tactile : appui long avant de saisir, sans quoi le moindre défilement
     // au pouce arracherait une tâche au lieu de faire défiler la liste.
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -224,6 +257,10 @@ export function TaskDndBoard({ containers, onMove, children }: TaskDndBoardProps
       // décale. Mesurées une seule fois au départ, les zones de dépôt restaient
       // à leur ancienne place et la tâche atterrissait un ou deux jours trop loin.
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+      // Défilement automatique limité aux 10 % du bord et plus doux : avec le
+      // seuil par défaut (20 %), survoler le bas de l’écran emportait la page
+      // et la tâche se déposait plusieurs jours plus loin que visé.
+      autoScroll={{ threshold: { x: 0, y: 0.1 }, acceleration: 6 }}
       modifiers={[restrictToVerticalAxis]}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
