@@ -88,4 +88,11 @@ export const MIGRATIONS: Migration[] = [
         ON tasks (recurrence_parent_id) WHERE recurrence_parent_id IS NOT NULL;
     `,
   },
+  {
+    id: '003_task_link',
+    sql: `
+      -- Fiche d'origine dans une autre appli (Projets…) : la tâche y renvoie.
+      ALTER TABLE tasks ADD COLUMN link TEXT;
+    `,
+  },
 ];

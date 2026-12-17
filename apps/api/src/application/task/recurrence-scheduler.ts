@@ -38,6 +38,7 @@ export class RecurrenceScheduler {
       // L'idempotence appartient à l'occurrence d'origine : reconduire son
       // `externalId` ferait échouer l'index unique.
       externalId: null,
+      link: task.link,
       tagIds: task.tags.map((tag) => tag.id),
     });
   }

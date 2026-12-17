@@ -23,6 +23,8 @@ export interface Task {
   source: TaskSource;
   /** Identifiant côté appelant (AyLabs) : garantit l'idempotence des imports. */
   externalId: string | null;
+  /** Fiche d'origine dans une autre appli (Projets…) : la tâche y renvoie. */
+  link: string | null;
   tags: Tag[];
   createdAt: string;
   updatedAt: string;

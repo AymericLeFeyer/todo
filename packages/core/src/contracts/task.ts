@@ -37,6 +37,11 @@ export const createTaskSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(48)).max(20).optional(),
   /** Clé d'idempotence fournie par l'appelant externe. */
   externalId: z.string().trim().min(1).max(128).nullish(),
+  /** Lien vers la fiche d'origine (Projets…), affiché sur la tâche. */
+  link: z
+    .url({ protocol: /^https?$/ })
+    .max(500)
+    .nullish(),
 });
 
 export const updateTaskSchema = createTaskSchema
@@ -67,6 +72,8 @@ export const listTasksQuerySchema = z.object({
   /** `true` pour ne renvoyer que les tâches sans échéance (Inbox). */
   noDate: z.coerce.boolean().optional(),
   search: z.string().trim().min(1).max(200).optional(),
+  /** Tâches venues d'une intégration : `?external=projets:` garde celles dont l'externalId commence ainsi. */
+  external: z.string().trim().min(1).max(64).optional(),
   /** Ne renvoyer que les tâches terminées depuis cet instant (vue « fait aujourd'hui »). */
   completedFrom: isoDateTimeSchema.optional(),
   limit: z.coerce.number().int().min(1).max(500).default(200),

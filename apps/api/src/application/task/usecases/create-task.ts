@@ -36,6 +36,7 @@ export class CreateTask {
       position: nextPosition(this.tasks.listByDueDate(dueDate)),
       source,
       externalId: input.externalId ?? null,
+      link: input.link ?? null,
       tagIds: resolvedTags.map((tag) => tag.id),
     });
 

@@ -16,6 +16,7 @@ export class UpdateTask {
     const patch: TaskPatch = {};
     if (input.title !== undefined) patch.title = input.title;
     if (input.notes !== undefined) patch.notes = input.notes ?? null;
+    if (input.link !== undefined) patch.link = input.link ?? null;
     if (input.duration !== undefined) patch.duration = input.duration ?? null;
     if (input.recurrence !== undefined) patch.recurrence = input.recurrence ?? null;
     if (input.completed !== undefined) patch.completed = input.completed;

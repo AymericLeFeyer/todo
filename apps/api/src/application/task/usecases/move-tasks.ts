@@ -52,6 +52,7 @@ export class ListTasks {
       noDate: query.noDate,
       search: query.search,
       completedFrom: query.completedFrom,
+      external: query.external,
       limit: query.limit,
       offset: query.offset,
     });

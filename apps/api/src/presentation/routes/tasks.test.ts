@@ -295,6 +295,42 @@ describe('GET /api/tasks?completedFrom', () => {
   });
 });
 
+describe("GET /api/tasks?external (tâches d'une intégration)", () => {
+  it("garde le préfixe d'externalId, renvoie le lien et le laisse modifier", async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/tasks',
+      payload: {
+        title: 'Labo : bulle',
+        dueDate: '2026-09-08',
+        externalId: 'projets:abc',
+        link: 'https://projets.lefeyer.fr/t/abc',
+      },
+    });
+    expect(created.json().link).toBe('https://projets.lefeyer.fr/t/abc');
+    await createTask({ title: 'Autre', dueDate: '2026-09-08', externalId: 'aylabs:1' } as never);
+    await createTask({ title: 'Piège %', dueDate: '2026-09-08', externalId: 'projetsX' } as never);
+    const list = await listTasks('?external=projets:');
+    expect(list.map((x: { title: string }) => x.title)).toEqual(['Labo : bulle']);
+    const id = created.json().id as string;
+    const patched = await app.inject({
+      method: 'PATCH',
+      url: `/api/tasks/${id}`,
+      payload: { link: null },
+    });
+    expect(patched.json().link).toBeNull();
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/tasks',
+          payload: { title: 'x', link: 'javascript:alert(1)' },
+        })
+      ).statusCode,
+    ).toBe(400);
+  });
+});
+
 describe('POST /api/tasks/reorder', () => {
   it('déplace une tâche vers un autre jour à la position demandée', async () => {
     const a = await createTask({ title: 'A', dueDate: '2026-09-08' });

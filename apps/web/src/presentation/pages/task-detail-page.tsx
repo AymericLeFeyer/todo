@@ -5,7 +5,7 @@ import {
   type TaskDuration,
   type TaskRecurrence,
 } from '@todo/core';
-import { Check, RotateCcw, Trash2, X } from 'lucide-react';
+import { Check, ExternalLink, RotateCcw, Trash2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -124,6 +124,14 @@ function TaskDetailForm({ task }: { task: Task }) {
           aria-label="Notes"
           className="field-bare min-h-20 w-full resize-none !text-sm text-text/85"
         />
+
+        {task.link && (
+          // tâche venue d'une autre appli (Projets…) : sa fiche complète est là-bas
+          <a href={task.link} target="_blank" rel="noopener noreferrer" className="btn w-fit">
+            <ExternalLink className="size-4" />
+            Ouvrir la fiche d’origine
+          </a>
+        )}
 
         <HudPop
           title="Planification"

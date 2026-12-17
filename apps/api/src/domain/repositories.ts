@@ -10,6 +10,8 @@ export interface TaskFilters {
   /** Ne renvoyer que les tâches sans échéance (Inbox). */
   noDate?: boolean;
   search?: string;
+  /** Préfixe d'externalId (tâches d'une intégration). */
+  external?: string;
   /** Horodatage ISO : ne garder que les tâches terminées depuis cet instant. */
   completedFrom?: string;
   limit: number;
@@ -27,6 +29,7 @@ export interface NewTask {
   recurrenceParentId: string | null;
   source: TaskSource;
   externalId: string | null;
+  link?: string | null;
   tagIds: string[];
 }
 
@@ -34,6 +37,7 @@ export interface NewTask {
 export interface TaskPatch {
   title?: string;
   notes?: string | null;
+  link?: string | null;
   dueDate?: DateOnly | null;
   duration?: TaskDuration | null;
   position?: number;

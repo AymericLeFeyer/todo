@@ -29,6 +29,7 @@ interface TaskRow {
   recurrence_parent_id: string | null;
   source: string;
   external_id: string | null;
+  link: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -78,6 +79,11 @@ export class SqliteTaskRepository implements TaskRepository {
     if (filters.completedFrom) {
       where.push('t.completed_at >= ?');
       params.push(filters.completedFrom);
+    }
+
+    if (filters.external) {
+      where.push("t.external_id LIKE ? ESCAPE '\\'");
+      params.push(`${filters.external.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
     }
 
     if (filters.search) {
@@ -144,8 +150,8 @@ export class SqliteTaskRepository implements TaskRepository {
         .prepare(
           `INSERT INTO tasks
              (id, title, notes, due_date, duration, position, completed_at,
-              recurrence, recurrence_parent_id, source, external_id, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
+              recurrence, recurrence_parent_id, source, external_id, link, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           task.id,
@@ -158,6 +164,7 @@ export class SqliteTaskRepository implements TaskRepository {
           task.recurrenceParentId,
           task.source,
           task.externalId,
+          task.link ?? null,
           now,
           now,
         );
@@ -180,6 +187,7 @@ export class SqliteTaskRepository implements TaskRepository {
 
     if (patch.title !== undefined) assign('title', patch.title);
     if (patch.notes !== undefined) assign('notes', patch.notes);
+    if (patch.link !== undefined) assign('link', patch.link);
     if (patch.dueDate !== undefined) assign('due_date', patch.dueDate);
     if (patch.duration !== undefined) assign('duration', patch.duration);
     if (patch.position !== undefined) assign('position', patch.position);
@@ -286,6 +294,7 @@ function toTask(row: TaskRow, tags: Tag[]): Task {
     recurrenceParentId: row.recurrence_parent_id,
     source: row.source as TaskSource,
     externalId: row.external_id,
+    link: row.link,
     tags,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
